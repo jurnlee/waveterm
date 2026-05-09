@@ -630,6 +630,12 @@ declare global {
         resolvedids: {[key: string]: ORef};
     };
 
+    // wshrpc.CommandResolveQuickCommandVariablesData
+    type CommandResolveQuickCommandVariablesData = {
+        template: string;
+        cwd?: string;
+    };
+
     // wshrpc.CommandRestartBuilderAndWaitData
     type CommandRestartBuilderAndWaitData = {
         builderid: string;
@@ -1019,6 +1025,7 @@ declare global {
         connections: {[key: string]: ConnKeywords};
         bookmarks: {[key: string]: WebBookmark};
         waveai: {[key: string]: AIModeConfigType};
+        quickcommands: QuickCommandType[];
         configerrors: ConfigError[];
         version: string;
         buildtime: string;
@@ -1303,6 +1310,14 @@ declare global {
         cpusum?: number;
     };
 
+    // wconfig.QuickCommandType
+    type QuickCommandType = {
+        name: string;
+        command: string;
+        group?: string;
+        description?: string;
+    };
+
     // uctypes.RateLimitInfo
     type RateLimitInfo = {
         req: number;
@@ -1387,6 +1402,8 @@ declare global {
         "app:disablectrlshiftdisplay"?: boolean;
         "app:focusfollowscursor"?: string;
         "app:tabbar"?: string;
+        "preview:defaultcwd"?: string;
+        "term:defaultcwd"?: string;
         "feature:waveappbuilder"?: boolean;
         "ai:*"?: boolean;
         "ai:preset"?: string;
@@ -1589,6 +1606,7 @@ declare global {
         "debug:panictype"?: string;
         "block:view"?: string;
         "block:controller"?: string;
+        "block:subblock"?: boolean;
         "ai:backendtype"?: string;
         "ai:local"?: boolean;
         "wsh:cmd"?: string;

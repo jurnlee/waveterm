@@ -173,7 +173,7 @@ func ReplaceHomeDir(pathStr string) string {
 	if pathStr == homeDir {
 		return "~"
 	}
-	if strings.HasPrefix(pathStr, homeDir+"/") {
+	if strings.HasPrefix(filepath.ToSlash(pathStr), filepath.ToSlash(homeDir)+"/") {
 		return "~" + pathStr[len(homeDir):]
 	}
 	return pathStr

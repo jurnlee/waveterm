@@ -1,0 +1,219 @@
+---
+sidebar_position: 3.35
+id: "quickcommands"
+title: "Quick Commands"
+---
+
+import { Kbd } from "@site/src/components/kbd";
+import { PlatformProvider, PlatformSelectorButton } from "@site/src/components/platformcontext";
+
+<PlatformProvider>
+
+# Quick Commands
+
+Quick Commands let you define, organize, and instantly invoke frequently-used terminal commands using a searchable palette. Instead of retyping commands or searching through shell history, press a keyboard shortcut to open the palette, find your command, and run it immediately.
+
+Commands support template variables that are resolved at execution time, so you can build dynamic commands that adapt to your current context — like the working directory, git branch, date, or clipboard contents.
+
+<PlatformSelectorButton />
+
+## Opening the Command Palette
+
+Press <Kbd k="Cmd:Shift:p"/> to open the Quick Command palette from anywhere in Wave. The palette appears as a centered overlay with a search bar at the top.
+
+:::tip
+
+The palette sends the selected command to the currently focused terminal block. Make sure a terminal widget is focused before opening the palette.
+
+:::
+
+## Using the Palette
+
+1. **Search** — Type to filter commands by name, command text, or description.
+2. **Browse** — Commands are displayed in groups based on their assigned category. Ungrouped commands appear first.
+3. **Preview** — Navigate with arrow keys or mouse. The bottom of the palette shows a **resolved preview** with all variables expanded, so you can see the exact command before running it.
+4. **Execute** — Press <kbd>Enter</kbd> to run the selected command in the focused terminal block.
+5. **Dismiss** — Press <kbd>Esc</kbd> or click outside the palette to close it.
+
+## Managing Quick Commands
+
+### Via Wave Config
+
+The easiest way to manage quick commands is through the Wave Config view:
+
+1. Open Wave Config from the widgets bar or by running `wsh config` in a terminal.
+2. Select the **Quick Commands** tab.
+
+The visual editor lets you:
+
+- **Add** — Click the "Add Command" button and fill in the form.
+- **Edit** — Click any command card to enter inline edit mode.
+- **Delete** — Click the trash icon on a command card (requires confirmation).
+- **Reorder** — Use the up/down arrow buttons to reorder commands.
+- **Group** — Assign a group name to organize commands into categories.
+
+The editor also includes a collapsible **Variable Reference** panel listing all available template variables.
+
+### Via Direct File Editing
+
+Quick commands are stored in `quickcommands.json` in your Wave config directory:
+
+| Platform | Path |
+|----------|------|
+| macOS | `~/.config/waveterm/quickcommands.json` |
+| Linux | `~/.config/waveterm/quickcommands.json` |
+| Windows | `~\.config\waveterm\quickcommands.json` |
+
+The file contains a JSON array of command objects. You can also toggle to **raw JSON mode** in the Wave Config editor to edit the file directly.
+
+:::note
+
+In development mode, the config directory is `waveterm-dev` instead of `waveterm`.
+
+:::
+
+## Template Variables
+
+Command templates support the following variables, resolved at execution time:
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `${cwd}` | Current working directory of the focused terminal block | `/home/user/project` |
+| `${user}` | Current system username | `user` |
+| `${hostname}` | Machine hostname | `my-laptop` |
+| `${date}` | Current date (default: `yyyy-MM-dd`) | `2026-05-09` |
+| `${date:format}` | Date with custom format | `${date:yyyyMMdd}` → `20260509` |
+| `${time}` | Current time (default: `HH:mm:ss`) | `14:30:00` |
+| `${time:format}` | Time with custom format | `${time:HHmmss}` → `143000` |
+| `${timestamp}` | Unix timestamp in seconds | `1746828600` |
+| `${branch}` | Current git branch (in the terminal's working directory) | `main` |
+| `${clipboard}` | Contents of the system clipboard | *(whatever is copied)* |
+| `${env:VAR}` | Environment variable value | `${env:HOME}` → `/home/user` |
+
+If a variable cannot be resolved (for example, `${branch}` when not in a git repository), the raw template string is passed through unchanged.
+
+### Date & Time Format Tokens
+
+Use these tokens in `${date:format}` and `${time:format}` to build custom formats:
+
+| Token | Meaning | Example |
+|-------|---------|---------|
+| `yyyy` | 4-digit year | `2026` |
+| `yy` | 2-digit year | `26` |
+| `MM` | 2-digit month | `05` |
+| `dd` | 2-digit day | `09` |
+| `HH` | 24-hour (2-digit) | `14` |
+| `mm` | Minutes (2-digit) | `30` |
+| `ss` | Seconds (2-digit) | `00` |
+
+Combine tokens with any separator. Examples:
+- `${date:yyyy/MM/dd}` → `2026/05/09`
+- `${date:yyyyMMdd}` → `20260509`
+- `${time:HH-mm-ss}` → `14-30-00`
+
+## Examples
+
+Here are some practical quick commands to get started:
+
+### Git Workflow
+
+```json
+[
+  {
+    "name": "Git Status",
+    "command": "git status",
+    "group": "Git",
+    "description": "Show working tree status"
+  },
+  {
+    "name": "Create Branch",
+    "command": "git checkout -b ${clipboard}",
+    "group": "Git",
+    "description": "Create a new branch from clipboard contents"
+  },
+  {
+    "name": "Push Current Branch",
+    "command": "git push origin ${branch}",
+    "group": "Git",
+    "description": "Push the current branch to origin"
+  }
+]
+```
+
+### Docker
+
+```json
+[
+  {
+    "name": "List Containers",
+    "command": "docker ps -a",
+    "group": "Docker",
+    "description": "List all Docker containers"
+  },
+  {
+    "name": "Compose Up",
+    "command": "cd ${cwd} && docker compose up -d",
+    "group": "Docker",
+    "description": "Start Docker Compose services"
+  }
+]
+```
+
+### Kubernetes
+
+```json
+[
+  {
+    "name": "Get Pods",
+    "command": "kubectl get pods -n ${clipboard}",
+    "group": "Kubernetes",
+    "description": "Get pods in the namespace from clipboard"
+  },
+  {
+    "name": "Pod Logs",
+    "command": "kubectl logs -f ${clipboard}",
+    "group": "Kubernetes",
+    "description": "Follow logs for the pod name in clipboard"
+  }
+]
+```
+
+### System
+
+```json
+[
+  {
+    "name": "Today's Backup",
+    "command": "tar czf backup-${date}.tar.gz ${cwd}",
+    "description": "Create a timestamped backup of the current directory"
+  },
+  {
+    "name": "Timestamped Log",
+    "command": "echo \"[${date:yyyy-MM-dd} ${time:HH:mm:ss}]\" >> ${env:PROJECT_LOG:-/tmp/log.txt}",
+    "description": "Append a timestamped entry to the project log"
+  },
+  {
+    "name": "Unique Temp Dir",
+    "command": "mkdir -p /tmp/work-${timestamp} && cd /tmp/work-${timestamp}",
+    "description": "Create and enter a unique temporary directory"
+  },
+  {
+    "name": "Who Am I",
+    "command": "echo ${user}@${hostname}",
+    "description": "Print current user and hostname"
+  }
+]
+```
+
+## Command Format
+
+Each quick command is a JSON object with the following fields:
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `name` | Yes | Display name shown in the palette and editor |
+| `command` | Yes | Command template with optional `${variable}` placeholders |
+| `group` | No | Category name for grouping commands in the palette |
+| `description` | No | Short description shown below the command name |
+
+</PlatformProvider>

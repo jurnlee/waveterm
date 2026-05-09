@@ -5,22 +5,23 @@ import * as util from "@/util/util";
 
 const MaxHistory = 20;
 
-// this needs to be fixed for windows
 function getParentDirectory(path: string): string {
     if (util.isBlank(path) == null) {
-        // this not great, ideally we'd never be passed a null path
         return "/";
     }
-    if (path == "/") {
+    if (path == "/" || path == "\\") {
         return "/";
     }
-    const splitPath = path.split("/");
+    const normalized = path.replace(/\\/g, "/");
+    const splitPath = normalized.split("/");
     splitPath.pop();
-    if (splitPath.length == 1 && splitPath[0] == "") {
+    if (splitPath.length == 1 && (splitPath[0] == "" || splitPath[0].endsWith(":"))) {
+        return splitPath[0] + "/";
+    }
+    if (splitPath.length == 0) {
         return "/";
     }
-    const newPath = splitPath.join("/");
-    return newPath;
+    return splitPath.join("/");
 }
 
 function goHistoryBack(curValKey: "url" | "file", curVal: string, meta: MetaType, backToParent: boolean): MetaType {

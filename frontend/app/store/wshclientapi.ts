@@ -444,6 +444,12 @@ export class RpcApiType {
         return client.wshRpcCall("getmeta", data, opts);
     }
 
+    // command "getquickcommands" [call]
+    GetQuickCommandsCommand(client: WshClient, opts?: RpcOpts): Promise<QuickCommandType[]> {
+        if (this.mockClient) return this.mockClient.mockWshRpcCall(client, "getquickcommands", null, opts);
+        return client.wshRpcCall("getquickcommands", null, opts);
+    }
+
     // command "getrtinfo" [call]
     GetRTInfoCommand(client: WshClient, data: CommandGetRTInfoData, opts?: RpcOpts): Promise<ObjRTInfo> {
         if (this.mockClient) return this.mockClient.mockWshRpcCall(client, "getrtinfo", data, opts);
@@ -810,6 +816,12 @@ export class RpcApiType {
         return client.wshRpcCall("resolveids", data, opts);
     }
 
+    // command "resolvequickcommandvariables" [call]
+    ResolveQuickCommandVariablesCommand(client: WshClient, data: CommandResolveQuickCommandVariablesData, opts?: RpcOpts): Promise<string> {
+        if (this.mockClient) return this.mockClient.mockWshRpcCall(client, "resolvequickcommandvariables", data, opts);
+        return client.wshRpcCall("resolvequickcommandvariables", data, opts);
+    }
+
     // command "restartbuilderandwait" [call]
     RestartBuilderAndWaitCommand(client: WshClient, data: CommandRestartBuilderAndWaitData, opts?: RpcOpts): Promise<RestartBuilderAndWaitResult> {
         if (this.mockClient) return this.mockClient.mockWshRpcCall(client, "restartbuilderandwait", data, opts);
@@ -862,6 +874,12 @@ export class RpcApiType {
     SetPeerInfoCommand(client: WshClient, data: string, opts?: RpcOpts): Promise<void> {
         if (this.mockClient) return this.mockClient.mockWshRpcCall(client, "setpeerinfo", data, opts);
         return client.wshRpcCall("setpeerinfo", data, opts);
+    }
+
+    // command "setquickcommands" [call]
+    SetQuickCommandsCommand(client: WshClient, data: QuickCommandType[], opts?: RpcOpts): Promise<void> {
+        if (this.mockClient) return this.mockClient.mockWshRpcCall(client, "setquickcommands", data, opts);
+        return client.wshRpcCall("setquickcommands", data, opts);
     }
 
     // command "setrtinfo" [call]

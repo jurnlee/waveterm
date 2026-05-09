@@ -19,6 +19,10 @@ const (
 	ConfigKey_AppFocusFollowsCursor          = "app:focusfollowscursor"
 	ConfigKey_AppTabBar                      = "app:tabbar"
 
+	ConfigKey_PreviewDefaultCwd              = "preview:defaultcwd"
+
+	ConfigKey_TermDefaultCwd                 = "term:defaultcwd"
+
 	ConfigKey_FeatureWaveAppBuilder          = "feature:waveappbuilder"
 
 	ConfigKey_AiClear                        = "ai:*"

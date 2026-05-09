@@ -50,6 +50,20 @@
             "left"
           ]
         },
+        "preview:defaultcwd": {
+          "type": "string",
+          "enum": [
+            "home",
+            "terminal"
+          ]
+        },
+        "term:defaultcwd": {
+          "type": "string",
+          "enum": [
+            "home",
+            "terminal"
+          ]
+        },
         "feature:waveappbuilder": {
           "type": "boolean"
         },

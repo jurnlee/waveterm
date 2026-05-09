@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
+	"github.com/wavetermdev/waveterm/pkg/wavebase"
 	"github.com/wavetermdev/waveterm/pkg/waveobj"
 	"github.com/wavetermdev/waveterm/pkg/wshrpc"
 	"github.com/wavetermdev/waveterm/pkg/wshrpc/wshclient"
@@ -73,11 +74,12 @@ func viewRun(cmd *cobra.Command, args []string) (rtnErr error) {
 			Focused:   true,
 		}
 	} else {
-		absFile, err := filepath.Abs(fileArg)
+		expandedArg := wavebase.ExpandHomeDirSafe(fileArg)
+		absFile, err := filepath.Abs(expandedArg)
 		if err != nil {
 			return fmt.Errorf("getting absolute path: %w", err)
 		}
-		absParent, err := filepath.Abs(filepath.Dir(fileArg))
+		absParent, err := filepath.Abs(filepath.Dir(expandedArg))
 		if err != nil {
 			return fmt.Errorf("getting absolute path of parent dir: %w", err)
 		}

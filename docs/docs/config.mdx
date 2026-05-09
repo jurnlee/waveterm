@@ -45,6 +45,8 @@ wsh editconfig
 | app:disablectrlshiftdisplay <VersionBadge version="v0.14" />         | bool     | Set to true to disable the Ctrl+Shift visual indicator display (defaults to false)                                                                                                                                                                            |
 | app:focusfollowscursor <VersionBadge version="v0.14" />              | string   | Controls whether block focus follows cursor movement: `"off"` (default), `"on"` (all blocks), or `"term"` (terminal blocks only)                                                                                                                             |
 | app:tabbar <VersionBadge version="v0.14.4" />                        | string   | Controls the position of the tab bar: `"top"` (default) for a horizontal tab bar at the top of the window, or `"left"` for a vertical tab bar on the left side of the window                                                                                |
+| preview:defaultcwd                                                     | string   | Controls the initial directory when creating Files blocks from the widget bar: `"home"` (uses user home directory) or `"terminal"` (default, uses the focused terminal block's current working directory)                                                   |
+| term:defaultcwd                                                       | string   | Controls the initial directory when creating Terminal blocks from the widget bar: `"home"` (uses user home directory) or `"terminal"` (default, uses the focused terminal block's current working directory)                                                 |
 | ai:preset                            | string   | the default AI preset to use                                                                                                                                                                                                                                  |
 | ai:baseurl                           | string   | Set the AI Base Url (must be OpenAI compatible)                                                                                                                                                                                                               |
 | ai:apitoken                          | string   | your AI api token                                                                                                                                                                                                                                             |
@@ -159,7 +161,9 @@ For reference, this is the current default configuration (v0.14.0):
     "term:durable": false,
     "waveai:showcloudmodes": true,
     "waveai:defaultmode": "waveai@balanced",
-    "preview:defaultsort": "name"
+    "preview:defaultsort": "name",
+    "preview:defaultcwd": "home",
+    "term:defaultcwd": "home"
 }
 ```
 

@@ -16,6 +16,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/wavetermdev/waveterm/pkg/util/fileutil"
 	"github.com/wavetermdev/waveterm/pkg/util/utilfn"
+	"github.com/wavetermdev/waveterm/pkg/wavebase"
 	"github.com/wavetermdev/waveterm/pkg/wshrpc"
 	"github.com/wavetermdev/waveterm/pkg/wshrpc/wshclient"
 	"github.com/wavetermdev/waveterm/pkg/wshutil"
@@ -109,7 +110,7 @@ func aiRun(cmd *cobra.Command, args []string) (rtnErr error) {
 			if err != nil {
 				return fmt.Errorf("accessing file %s: %w", filePath, err)
 			}
-			absPath, err := filepath.Abs(filePath)
+			absPath, err := filepath.Abs(wavebase.ExpandHomeDirSafe(filePath))
 			if err != nil {
 				return fmt.Errorf("getting absolute path for %s: %w", filePath, err)
 			}

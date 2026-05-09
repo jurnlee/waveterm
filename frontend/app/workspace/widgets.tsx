@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { Tooltip } from "@/app/element/tooltip";
+import { getSettingsKeyAtom, globalStore, WOS } from "@/app/store/global";
+import { getLayoutModelForStaticTab } from "@/layout/index";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { useWaveEnv, WaveEnv, WaveEnvSubset } from "@/app/waveenv/waveenv";
 import { shouldIncludeWidgetForWorkspace } from "@/app/workspace/widgetfilter";
@@ -56,7 +58,32 @@ type WidgetPropsType = {
 };
 
 async function handleWidgetSelect(widget: WidgetConfigType, env: WidgetsEnv) {
-    const blockDef = widget.blockdef;
+    let blockDef = widget.blockdef;
+    const view = blockDef.meta?.view;
+    const settingsKey = view === "term" ? "term:defaultcwd" : view === "preview" ? "preview:defaultcwd" : null;
+    const defaultCwd = settingsKey ? globalStore.get(getSettingsKeyAtom(settingsKey)) : null;
+    if (defaultCwd === "terminal") {
+        const layoutModel = getLayoutModelForStaticTab();
+        const focusedNode = globalStore.get(layoutModel.focusedNode);
+        if (focusedNode != null) {
+            const blockAtom = WOS.getWaveObjectAtom<Block>(WOS.makeORef("block", focusedNode.data?.blockId));
+            const blockData = globalStore.get(blockAtom);
+            const cwd = blockData?.meta?.["cmd:cwd"];
+            if (cwd != null) {
+                blockDef = {
+                    ...blockDef,
+                    meta: {
+                        ...blockDef.meta,
+                    },
+                };
+                if (view === "term") {
+                    blockDef.meta["cmd:cwd"] = cwd;
+                } else if (view === "preview") {
+                    blockDef.meta["file"] = cwd;
+                }
+            }
+        }
+    }
     env.createBlock(blockDef, widget.magnified);
 }
 

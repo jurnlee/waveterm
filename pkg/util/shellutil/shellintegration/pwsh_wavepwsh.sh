@@ -12,12 +12,14 @@ Remove-Item Env:WAVETERM_SWAPTOKEN
 # Load Wave completions
 wsh completion powershell | Out-String | Invoke-Expression
 
-if ($PSVersionTable.PSVersion.Major -lt 7) {
-    return  # skip OSC setup entirely
-}
-
-if ($PSStyle.FileInfo.Directory -eq "`e[44;1m") {
-    $PSStyle.FileInfo.Directory = "`e[34;1m"
+# Determine escape character: PS7+ uses `e, PS5 uses $([char]27)
+if ($PSVersionTable.PSVersion.Major -ge 7) {
+    $Global:_WAVETERM_ESC = "`e"
+    if ($PSStyle.FileInfo.Directory -eq "`e[44;1m") {
+        $PSStyle.FileInfo.Directory = "`e[34;1m"
+    }
+} else {
+    $Global:_WAVETERM_ESC = $([char]27)
 }
 
 $Global:_WAVETERM_SI_FIRSTPROMPT = $true
@@ -34,17 +36,18 @@ function Global:_waveterm_si_osc7 {
     # Percent-encode the raw path as-is (handles UNC, drive letters, etc.)
     $encoded_pwd = [System.Uri]::EscapeDataString($PWD.Path)
     
-    # OSC 7 - current directory
-    Write-Host -NoNewline "`e]7;file://localhost/$encoded_pwd`a"
+    # OSC 7 - current directory (terminated by BEL)
+    $bel = $([char]7)
+    Write-Host -NoNewline "$_WAVETERM_ESC]7;file://localhost/$encoded_pwd$bel"
 }
 
 function Global:_waveterm_si_prompt {
     if (_waveterm_si_blocked) { return }
     
     if ($Global:_WAVETERM_SI_FIRSTPROMPT) {
-		# not sending uname
-		       $shellversion = $PSVersionTable.PSVersion.ToString()
-		       Write-Host -NoNewline "`e]16162;M;{`"shell`":`"pwsh`",`"shellversion`":`"$shellversion`",`"integration`":false}`a"
+        $shellversion = $PSVersionTable.PSVersion.ToString()
+        $bel = $([char]7)
+        Write-Host -NoNewline "$_WAVETERM_ESC]16162;M;{`"shell`":`"pwsh`",`"shellversion`":`"$shellversion`",`"integration`":false}$bel"
         $Global:_WAVETERM_SI_FIRSTPROMPT = $false
     }
     

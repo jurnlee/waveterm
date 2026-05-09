@@ -69,6 +69,8 @@ type SettingsType struct {
 	AppDisableCtrlShiftDisplay    bool   `json:"app:disablectrlshiftdisplay,omitempty"`
 	AppFocusFollowsCursor         string `json:"app:focusfollowscursor,omitempty" jsonschema:"enum=off,enum=on,enum=term"`
 	AppTabBar                     string `json:"app:tabbar,omitempty" jsonschema:"enum=top,enum=left"`
+	PreviewDefaultCwd             string `json:"preview:defaultcwd,omitempty" jsonschema:"enum=home,enum=terminal"`
+	TermDefaultCwd                string `json:"term:defaultcwd,omitempty" jsonschema:"enum=home,enum=terminal"`
 
 	FeatureWaveAppBuilder bool `json:"feature:waveappbuilder,omitempty"`
 
@@ -376,6 +378,7 @@ type FullConfigType struct {
 	Connections    map[string]ConnKeywords         `json:"connections"`
 	Bookmarks      map[string]WebBookmark          `json:"bookmarks"`
 	WaveAIModes    map[string]AIModeConfigType     `json:"waveai"`
+	QuickCommands []QuickCommandType              `json:"quickcommands" configfile:"-"`
 	ConfigErrors   []ConfigError                   `json:"configerrors" configfile:"-"`
 	Version        string                          `json:"version" configfile:"-"`
 	BuildTime      string                          `json:"buildtime" configfile:"-"`
@@ -701,6 +704,8 @@ func ReadFullConfig() FullConfigType {
 	}
 	fullConfig.Version = wavebase.WaveVersion
 	fullConfig.BuildTime = wavebase.BuildTime
+	quickCommands, _ := ReadQuickCommandsFile()
+	fullConfig.QuickCommands = quickCommands
 	return fullConfig
 }
 

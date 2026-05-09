@@ -211,6 +211,11 @@ type WshRpcInterface interface {
 	JobControllerDetachJobCommand(ctx context.Context, jobId string) error
 	JobControllerGetAllJobManagerStatusCommand(ctx context.Context) ([]*JobManagerStatusUpdate, error)
 	BlockJobStatusCommand(ctx context.Context, blockId string) (*BlockJobStatusData, error)
+
+	// quick commands
+	GetQuickCommandsCommand(ctx context.Context) ([]wconfig.QuickCommandType, error)
+	SetQuickCommandsCommand(ctx context.Context, data []wconfig.QuickCommandType) error
+	ResolveQuickCommandVariablesCommand(ctx context.Context, data CommandResolveQuickCommandVariablesData) (string, error)
 }
 
 // for frontend
@@ -924,4 +929,9 @@ type CommandRemoteProcessListData struct {
 type CommandRemoteProcessSignalData struct {
 	Pid    int32  `json:"pid"`
 	Signal string `json:"signal"`
+}
+
+type CommandResolveQuickCommandVariablesData struct {
+	Template string `json:"template"`
+	Cwd      string `json:"cwd,omitempty"`
 }

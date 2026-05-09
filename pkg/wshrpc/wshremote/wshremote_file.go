@@ -327,11 +327,10 @@ func checkIsReadOnly(path string, fileInfo fs.FileInfo, exists bool) bool {
 
 func computeDirPart(path string) string {
 	path = filepath.Clean(wavebase.ExpandHomeDirSafe(path))
-	path = filepath.ToSlash(path)
 	if path == "/" {
 		return "/"
 	}
-	return filepath.Dir(path)
+	return filepath.ToSlash(filepath.Dir(path))
 }
 
 func (*ServerImpl) fileInfoInternal(path string, extended bool) (*wshrpc.FileInfo, error) {

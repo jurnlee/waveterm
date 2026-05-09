@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 
 	"github.com/spf13/cobra"
+	"github.com/wavetermdev/waveterm/pkg/wavebase"
 	"github.com/wavetermdev/waveterm/pkg/waveobj"
 	"github.com/wavetermdev/waveterm/pkg/wps"
 	"github.com/wavetermdev/waveterm/pkg/wshrpc"
@@ -43,7 +44,8 @@ func editorRun(cmd *cobra.Command, args []string) (rtnErr error) {
 		return fmt.Errorf("too many arguments.  wsh editor requires exactly one argument")
 	}
 	fileArg := args[0]
-	absFile, err := filepath.Abs(fileArg)
+	expandedArg := wavebase.ExpandHomeDirSafe(fileArg)
+	absFile, err := filepath.Abs(expandedArg)
 	if err != nil {
 		return fmt.Errorf("getting absolute path: %w", err)
 	}

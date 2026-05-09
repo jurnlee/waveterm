@@ -188,14 +188,56 @@ export function useTabBackground(
 export const Input = React.memo(
     ({ decl, className, preview }: { decl: HeaderInput; className: string; preview: boolean }) => {
         const { value, ref, isDisabled, onChange, onKeyDown, onFocus, onBlur } = decl;
+        const internalRef = React.useRef<HTMLInputElement>(null);
+
+        React.useEffect(() => {
+            const el = internalRef.current;
+            if (!el || preview) return;
+            const stop = (e: Event) => e.stopPropagation();
+
+            const disableParentDrag = () => {
+                const header = el.closest("[data-role='block-header']") as HTMLElement;
+                if (header) {
+                    header.setAttribute("draggable", "false");
+                }
+            };
+            const enableParentDrag = () => {
+                const header = el.closest("[data-role='block-header']") as HTMLElement;
+                if (header) {
+                    header.setAttribute("draggable", "true");
+                }
+            };
+
+            el.addEventListener("mousedown", stop);
+            el.addEventListener("pointerdown", stop);
+            el.addEventListener("selectstart", stop);
+            el.addEventListener("focus", disableParentDrag);
+            el.addEventListener("blur", enableParentDrag);
+            return () => {
+                el.removeEventListener("mousedown", stop);
+                el.removeEventListener("pointerdown", stop);
+                el.removeEventListener("selectstart", stop);
+                el.removeEventListener("focus", disableParentDrag);
+                el.removeEventListener("blur", enableParentDrag);
+                enableParentDrag();
+            };
+        }, [preview]);
+
+        const setRefs = React.useCallback(
+            (el: HTMLInputElement | null) => {
+                (internalRef as React.MutableRefObject<HTMLInputElement | null>).current = el;
+                if (!preview && ref) {
+                    (ref as React.MutableRefObject<HTMLInputElement | null>).current = el;
+                }
+            },
+            [preview, ref]
+        );
+
         return (
             <div className="input-wrapper">
                 <input
-                    ref={
-                        !preview
-                            ? ref
-                            : undefined /* don't wire up the input field if the preview block is being rendered */
-                    }
+                    ref={setRefs}
+                    draggable={false}
                     disabled={isDisabled}
                     className={className}
                     value={value}
@@ -203,7 +245,6 @@ export const Input = React.memo(
                     onKeyDown={(e) => onKeyDown(e)}
                     onFocus={(e) => onFocus(e)}
                     onBlur={(e) => onBlur(e)}
-                    onDragStart={(e) => e.preventDefault()}
                 />
             </div>
         );
@@ -250,6 +291,7 @@ export const HeaderTextElem = React.memo(({ elem, preview }: { elem: HeaderElem;
                 className={clsx("block-frame-div", elem.className)}
                 onMouseOver={elem.onMouseOver}
                 onMouseOut={elem.onMouseOut}
+                onClick={elem.onClick}
             >
                 {elem.children.map((child, childIdx) => (
                     <HeaderTextElem elem={child} key={childIdx} preview={preview} />

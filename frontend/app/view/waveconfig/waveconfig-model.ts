@@ -7,6 +7,7 @@ import type { TabModel } from "@/app/store/tab-model";
 import { makeORef } from "@/app/store/wos";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { SecretsContent } from "@/app/view/waveconfig/secretscontent";
+import { QuickCommandsContent } from "@/app/view/waveconfig/quickcommandscontent";
 import { WaveConfigView } from "@/app/view/waveconfig/waveconfig";
 import type { WaveConfigEnv } from "@/app/view/waveconfig/waveconfigenv";
 import { base64ToString, stringToBase64 } from "@/util/util";
@@ -102,6 +103,13 @@ function makeConfigFiles(isWindows: boolean): ConfigFile[] {
             isSecrets: true,
             hasJsonView: false,
             visualComponent: SecretsContent,
+        },
+        {
+            name: "Quick Commands",
+            path: "quickcommands.json",
+            language: "json",
+            hasJsonView: true,
+            visualComponent: QuickCommandsContent,
         },
     ];
 }

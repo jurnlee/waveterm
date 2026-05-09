@@ -4,7 +4,7 @@
 import { fireAndForget } from "@/util/util";
 import { app, dialog, ipcMain, shell } from "electron";
 import envPaths from "env-paths";
-import { existsSync, mkdirSync } from "fs";
+import { existsSync, mkdirSync, realpathSync } from "fs";
 import os from "os";
 import path from "path";
 import { WaveDevVarName, WaveDevViteVarName } from "../frontend/util/isdev";
@@ -88,14 +88,28 @@ function getWaveHomeDir(): string {
 
 /**
  * Ensure the given path exists, creating it recursively if it doesn't.
- * @param path The path to ensure.
+ * Resolves symlinks/junctions in parent directories before creating to handle
+ * cases where intermediate directories are reparse points (common on Windows
+ * with .config pointing to another location).
+ * @param dirPath The path to ensure.
  * @returns The same path, for chaining.
  */
-function ensurePathExists(path: string): string {
-    if (!existsSync(path)) {
-        mkdirSync(path, { recursive: true });
+function ensurePathExists(dirPath: string): string {
+    if (!existsSync(dirPath)) {
+        try {
+            mkdirSync(dirPath, { recursive: true });
+        } catch {
+            // On Windows, mkdirSync with recursive can fail when an intermediate
+            // directory is a symlink/junction. Resolve the parent's real path and retry.
+            const parentDir = path.dirname(dirPath);
+            if (existsSync(parentDir)) {
+                const realParent = realpathSync(parentDir);
+                const realPath = path.join(realParent, path.basename(dirPath));
+                mkdirSync(realPath, { recursive: true });
+            }
+        }
     }
-    return path;
+    return dirPath;
 }
 
 /**

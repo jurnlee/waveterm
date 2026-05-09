@@ -442,6 +442,12 @@ func GetMetaCommand(w *wshutil.WshRpc, data wshrpc.CommandGetMetaData, opts *wsh
 	return resp, err
 }
 
+// command "getquickcommands", wshserver.GetQuickCommandsCommand
+func GetQuickCommandsCommand(w *wshutil.WshRpc, opts *wshrpc.RpcOpts) ([]wconfig.QuickCommandType, error) {
+	resp, err := sendRpcRequestCallHelper[[]wconfig.QuickCommandType](w, "getquickcommands", nil, opts)
+	return resp, err
+}
+
 // command "getrtinfo", wshserver.GetRTInfoCommand
 func GetRTInfoCommand(w *wshutil.WshRpc, data wshrpc.CommandGetRTInfoData, opts *wshrpc.RpcOpts) (*waveobj.ObjRTInfo, error) {
 	resp, err := sendRpcRequestCallHelper[*waveobj.ObjRTInfo](w, "getrtinfo", data, opts)
@@ -806,6 +812,12 @@ func ResolveIdsCommand(w *wshutil.WshRpc, data wshrpc.CommandResolveIdsData, opt
 	return resp, err
 }
 
+// command "resolvequickcommandvariables", wshserver.ResolveQuickCommandVariablesCommand
+func ResolveQuickCommandVariablesCommand(w *wshutil.WshRpc, data wshrpc.CommandResolveQuickCommandVariablesData, opts *wshrpc.RpcOpts) (string, error) {
+	resp, err := sendRpcRequestCallHelper[string](w, "resolvequickcommandvariables", data, opts)
+	return resp, err
+}
+
 // command "restartbuilderandwait", wshserver.RestartBuilderAndWaitCommand
 func RestartBuilderAndWaitCommand(w *wshutil.WshRpc, data wshrpc.CommandRestartBuilderAndWaitData, opts *wshrpc.RpcOpts) (*wshrpc.RestartBuilderAndWaitResult, error) {
 	resp, err := sendRpcRequestCallHelper[*wshrpc.RestartBuilderAndWaitResult](w, "restartbuilderandwait", data, opts)
@@ -857,6 +869,12 @@ func SetMetaCommand(w *wshutil.WshRpc, data wshrpc.CommandSetMetaData, opts *wsh
 // command "setpeerinfo", wshserver.SetPeerInfoCommand
 func SetPeerInfoCommand(w *wshutil.WshRpc, data string, opts *wshrpc.RpcOpts) error {
 	_, err := sendRpcRequestCallHelper[any](w, "setpeerinfo", data, opts)
+	return err
+}
+
+// command "setquickcommands", wshserver.SetQuickCommandsCommand
+func SetQuickCommandsCommand(w *wshutil.WshRpc, data []wconfig.QuickCommandType, opts *wshrpc.RpcOpts) error {
+	_, err := sendRpcRequestCallHelper[any](w, "setquickcommands", data, opts)
 	return err
 }
 

@@ -9,7 +9,7 @@ import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { getOverrideConfigAtom, refocusNode } from "@/store/global";
 import * as WOS from "@/store/wos";
 import { goHistory, goHistoryBack, goHistoryForward } from "@/util/historyutil";
-import { checkKeyPressed } from "@/util/keyutil";
+import { adaptFromReactOrNativeKeyEvent, checkKeyPressed } from "@/util/keyutil";
 import { addOpenMenuItems } from "@/util/previewutil";
 import { base64ToString, fireAndForget, isBlank, jotaiLoadableValue, stringToBase64 } from "@/util/util";
 import { formatRemoteUri } from "@/util/waveutil";
@@ -130,6 +130,9 @@ export class PreviewModel implements ViewModel {
     endIconButtons: Atom<IconButtonDecl[]>;
     hideViewName: Atom<boolean>;
     previewTextRef: React.RefObject<HTMLDivElement>;
+    pathEditMode: PrimitiveAtom<boolean>;
+    pathEditValue: PrimitiveAtom<string>;
+    pathInputRef: React.RefObject<HTMLInputElement>;
     editMode: Atom<boolean>;
     canPreview: PrimitiveAtom<boolean>;
     specializedView: Atom<Promise<{ specializedView?: string; errorStr?: string }>>;
@@ -181,6 +184,9 @@ export class PreviewModel implements ViewModel {
         this.refreshVersion = atom(0);
         this.directorySearchActive = atom(false);
         this.previewTextRef = createRef();
+        this.pathEditMode = atom(false);
+        this.pathEditValue = atom("");
+        this.pathInputRef = createRef();
         this.openFileModal = atom(false);
         this.openFileModalDelay = atom(false);
         this.openFileError = atom(null) as PrimitiveAtom<string>;
@@ -239,24 +245,89 @@ export class PreviewModel implements ViewModel {
             const loadableSV = get(this.loadableSpecializedView);
             const isCeView = loadableSV.state == "hasData" && loadableSV.data.specializedView == "codeedit";
             const loadableFileInfo = get(this.loadableFileInfo);
+            let rawPath = headerPath;
             if (loadableFileInfo.state == "hasData") {
-                headerPath = loadableFileInfo.data?.path;
-                if (headerPath == "~") {
-                    headerPath = `~ (${loadableFileInfo.data?.dir + "/" + loadableFileInfo.data?.name})`;
+                rawPath = loadableFileInfo.data?.path;
+                headerPath = rawPath;
+                if (rawPath == "~") {
+                    const fi = loadableFileInfo.data;
+                    const resolvedPath = fi?.dir && fi?.name ? [fi.dir.replace(/\\/g, "/"), fi.name].join("/") : rawPath;
+                    headerPath = `~ (${resolvedPath})`;
+                    rawPath = resolvedPath;
                 }
             }
             if (!isBlank(headerPath) && headerPath != "/" && headerPath.endsWith("/")) {
                 headerPath = headerPath.slice(0, -1);
             }
-            const viewTextChildren: HeaderElem[] = [
-                {
+            if (!isBlank(rawPath) && rawPath != "/" && rawPath.endsWith("/")) {
+                rawPath = rawPath.slice(0, -1);
+            }
+            const inEditMode = get(this.pathEditMode);
+            const viewTextChildren: HeaderElem[] = [];
+            if (inEditMode) {
+                viewTextChildren.push({
+                    elemtype: "input",
+                    value: get(this.pathEditValue),
+                    ref: this.pathInputRef,
+                    className: "preview-path-input",
+                    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                        globalStore.set(this.pathEditValue, e.target.value);
+                    },
+                    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+                        e.stopPropagation();
+                        const waveEvent = adaptFromReactOrNativeKeyEvent(e);
+                        if (checkKeyPressed(waveEvent, "Enter")) {
+                            e.preventDefault();
+                            const newPath = globalStore.get(this.pathEditValue);
+                            const currentPath = globalStore.get(this.metaFilePath);
+                            if (newPath === currentPath) {
+                                globalStore.set(this.pathEditMode, false);
+                                return;
+                            }
+                            fireAndForget(async () => {
+                                try {
+                                    const conn = await globalStore.get(this.connection);
+                                    const remotePath = formatRemoteUri(newPath, conn);
+                                    const fileInfo = await this.env.rpc.FileInfoCommand(TabRpcClient, { info: { path: remotePath } });
+                                    if (fileInfo?.notfound) {
+                                        globalStore.set(this.openFileError, `Path not found: ${newPath}`);
+                                        globalStore.set(this.pathEditMode, false);
+                                        return;
+                                    }
+                                    globalStore.set(this.pathEditMode, false);
+                                    await this.goHistory(newPath);
+                                } catch (err) {
+                                    globalStore.set(this.openFileError, `Path not found: ${newPath}`);
+                                    globalStore.set(this.pathEditMode, false);
+                                }
+                            });
+                            return;
+                        }
+                        if (checkKeyPressed(waveEvent, "Escape")) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            globalStore.set(this.pathEditMode, false);
+                            return;
+                        }
+                    },
+                    onFocus: (e: React.FocusEvent<HTMLInputElement>) => {
+                        e.target.select();
+                    },
+                    onBlur: () => {
+                        if (globalStore.get(this.pathEditMode)) {
+                            globalStore.set(this.pathEditMode, false);
+                        }
+                    },
+                });
+            } else {
+                viewTextChildren.push({
                     elemtype: "text",
                     text: headerPath,
                     ref: this.previewTextRef,
                     className: "preview-filename",
                     onClick: () => this.toggleOpenFileModal(),
-                },
-            ];
+                });
+            }
             let saveClassName = "grey";
             if (get(this.newFileContent) !== null) {
                 saveClassName = "green";
@@ -304,6 +375,15 @@ export class PreviewModel implements ViewModel {
             return [
                 {
                     elemtype: "div",
+                    className: inEditMode ? undefined : "preview-path-wrapper",
+                    onClick: inEditMode
+                        ? undefined
+                        : (e: React.MouseEvent<any>) => {
+                              if ((e.target as HTMLElement).closest("span, button, .wave-button, .wave-iconbutton")) {
+                                  return;
+                              }
+                              this.enterPathEditMode(rawPath);
+                          },
                     children: viewTextChildren,
                 },
             ] as HeaderElem[];
@@ -566,6 +646,14 @@ export class PreviewModel implements ViewModel {
                 }, 200);
             }
         }
+    }
+
+    enterPathEditMode(currentPath: string) {
+        globalStore.set(this.pathEditValue, currentPath);
+        globalStore.set(this.pathEditMode, true);
+        setTimeout(() => {
+            this.pathInputRef.current?.focus();
+        }, 0);
     }
 
     toggleOpenFileModal() {
